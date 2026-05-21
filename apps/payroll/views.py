@@ -1,8 +1,10 @@
 import calendar
+import logging
 from datetime import datetime
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import redirect, render
 from rest_framework import viewsets
 
@@ -11,6 +13,8 @@ from apps.employee.models import Employee
 from apps.employee.permissions import IsAnyRole, IsPayrollAdmin
 from .models import Payroll, PayrollPeriod, Payslip
 from .serializers import PayrollPeriodSerializer, PayslipSerializer
+
+logger = logging.getLogger(__name__)
 
 
 @login_required
@@ -129,6 +133,26 @@ def generate_payroll_view(request):
         'current_year': now.year,
         'current_month': now.month,
     })
+
+
+@role_required('payroll_admin')
+@transaction.atomic
+def finalize_payroll_view(request, payroll_id):
+    try:
+        logger.info(f'Finalizing payroll {payroll_id}')
+        payroll = Payroll.objects.get(id=payroll_id)
+        payroll.status = 'finalized'
+        payroll.save()
+
+        from apps.payroll.tasks import generate_payslip_pdf
+        generate_payslip_pdf.delay(payroll.id)
+
+        logger.info(f'Payroll {payroll_id} finalized successfully')
+        messages.success(request, f'Payroll #{payroll_id} finalized successfully.')
+        return redirect('payroll-generate')
+    except Exception as e:
+        logger.error(f'Error finalizing payroll {payroll_id}: {str(e)}')
+        raise
 
 
 class PayrollPeriodViewSet(viewsets.ModelViewSet):

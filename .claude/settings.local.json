@@ -7,7 +7,12 @@
       "Bash(python manage.py check)",
       "Bash(python manage.py migrate)",
       "Bash(git add *)",
-      "Bash(git commit -m ' *)"
+      "Bash(git commit -m ' *)",
+      "Bash(python -c \"import apps.employee, apps.leave, apps.payroll; print\\('All apps import OK'\\)\")",
+      "Bash(Remove-Item \"k:\\\\HR-payroll-suite\\\\apps\\\\employee\\\\migrations\\\\0001_initial.py\" -Force)",
+      "Bash(Remove-Item \"k:\\\\HR-payroll-suite\\\\apps\\\\leave\\\\migrations\\\\0001_initial.py\" -Force)",
+      "Bash(Remove-Item \"k:\\\\HR-payroll-suite\\\\apps\\\\payroll\\\\migrations\\\\0001_initial.py\" -Force)",
+      "Bash(Write-Host \"Deleted old migrations\")"
     ]
   }
 }

@@ -4,7 +4,7 @@ from .views import PayrollPeriodViewSet, PayslipViewSet
 
 router = DefaultRouter()
 router.register('periods', PayrollPeriodViewSet)
-router.register('payslips', PayslipViewSet)
+router.register('payslips', PayslipViewSet, basename='payslip')
 
 urlpatterns = [
     path('', include(router.urls)),

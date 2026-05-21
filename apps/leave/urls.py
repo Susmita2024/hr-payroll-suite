@@ -4,7 +4,7 @@ from .views import LeaveTypeViewSet, LeaveRequestViewSet
 
 router = DefaultRouter()
 router.register('types', LeaveTypeViewSet)
-router.register('requests', LeaveRequestViewSet)
+router.register('requests', LeaveRequestViewSet, basename='leaverequest')
 
 urlpatterns = [
     path('', include(router.urls)),

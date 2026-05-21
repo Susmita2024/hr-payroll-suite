@@ -1,0 +1,396 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pending Leave Requests — HR Payroll Suite{% endblock %}
+
+{% block body %}
+<style>
+    /* ── Page shell ── */
+    .la-page {
+        min-height: 100vh;
+        background: var(--color-bg);
+        padding: var(--space-8) var(--space-6);
+    }
+
+    /* ── Page nav ── */
+    .page-nav {
+        margin-bottom: var(--space-6);
+    }
+
+    .page-nav__back {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        font-size: var(--text-sm);
+        color: var(--color-text-secondary);
+        font-weight: 500;
+    }
+
+    .page-nav__back:hover { color: var(--color-accent); text-decoration: none; }
+
+    /* ── Header ── */
+    .la-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        margin-bottom: var(--space-6);
+        gap: var(--space-4);
+        flex-wrap: wrap;
+    }
+
+    .la-header__eyebrow {
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--color-accent);
+        margin-bottom: var(--space-2);
+    }
+
+    .la-header__title {
+        font-size: var(--text-2xl);
+        font-weight: 700;
+        color: var(--color-primary);
+        line-height: 1.2;
+    }
+
+    .la-header__subtitle {
+        font-size: var(--text-sm);
+        color: var(--color-text-secondary);
+        margin-top: var(--space-1);
+    }
+
+    /* ── Stats strip ── */
+    .la-stats {
+        display: flex;
+        gap: var(--space-4);
+        margin-bottom: var(--space-6);
+        flex-wrap: wrap;
+    }
+
+    .la-stat {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-4) var(--space-6);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+        min-width: 130px;
+        box-shadow: var(--shadow-sm);
+    }
+
+    .la-stat__value {
+        font-size: var(--text-2xl);
+        font-weight: 700;
+        color: var(--color-primary);
+        line-height: 1;
+    }
+
+    .la-stat__label {
+        font-size: var(--text-xs);
+        color: var(--color-text-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-weight: 600;
+    }
+
+    /* ── Messages ── */
+    .la-messages {
+        margin-bottom: var(--space-5);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+    }
+
+    /* ── Card ── */
+    .la-card {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border);
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-md);
+        overflow: hidden;
+    }
+
+    /* ── Table ── */
+    .la-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .la-table th {
+        background: var(--color-bg);
+        font-size: var(--text-xs);
+        font-weight: 700;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--color-text-muted);
+        padding: var(--space-3) var(--space-5);
+        text-align: left;
+        border-bottom: 1px solid var(--color-border);
+        white-space: nowrap;
+    }
+
+    .la-table td {
+        padding: var(--space-4) var(--space-5);
+        border-bottom: 1px solid var(--color-border);
+        font-size: var(--text-sm);
+        vertical-align: middle;
+        color: var(--color-text);
+    }
+
+    .la-table tbody tr:last-child td { border-bottom: none; }
+
+    .la-table tbody tr:hover td { background: var(--color-bg); }
+
+    /* ── Employee cell ── */
+    .la-employee {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .la-employee__name {
+        font-weight: 600;
+        color: var(--color-primary);
+    }
+
+    .la-employee__meta {
+        font-size: var(--text-xs);
+        color: var(--color-text-muted);
+    }
+
+    /* ── Reason cell ── */
+    .la-reason {
+        max-width: 220px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: var(--color-text-secondary);
+        font-style: italic;
+        font-size: var(--text-xs);
+    }
+
+    .la-reason--empty {
+        color: var(--color-text-muted);
+    }
+
+    /* ── Status pill ── */
+    .status-pill {
+        display: inline-block;
+        border-radius: 999px;
+        font-size: var(--text-xs);
+        font-weight: 600;
+        padding: 0.2rem 0.7rem;
+        text-transform: capitalize;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+    }
+
+    .status-pill--pending {
+        background: var(--color-warning-bg);
+        color: var(--color-warning);
+        border: 1px solid var(--color-warning-border);
+    }
+
+    /* ── Action buttons ── */
+    .la-actions {
+        display: flex;
+        gap: var(--space-2);
+        align-items: center;
+    }
+
+    .btn-approve,
+    .btn-reject {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        font-size: var(--text-xs);
+        font-weight: 600;
+        padding: 0.3rem 0.75rem;
+        border-radius: var(--radius-md);
+        border: 1px solid transparent;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+        white-space: nowrap;
+        letter-spacing: 0.02em;
+    }
+
+    .btn-approve {
+        background: var(--color-success-bg);
+        color: var(--color-success);
+        border-color: var(--color-success-border);
+    }
+
+    .btn-approve:hover {
+        background: var(--color-success);
+        color: #fff;
+        border-color: var(--color-success);
+        box-shadow: var(--shadow-sm);
+    }
+
+    .btn-reject {
+        background: var(--color-error-bg);
+        color: var(--color-error);
+        border-color: var(--color-error-border);
+    }
+
+    .btn-reject:hover {
+        background: var(--color-error);
+        color: #fff;
+        border-color: var(--color-error);
+        box-shadow: var(--shadow-sm);
+    }
+
+    /* ── Empty state ── */
+    .la-empty {
+        text-align: center;
+        padding: var(--space-12) var(--space-8);
+        color: var(--color-text-muted);
+    }
+
+    .la-empty__icon {
+        margin: 0 auto var(--space-4);
+        opacity: 0.35;
+        width: fit-content;
+    }
+
+    .la-empty__heading {
+        font-size: var(--text-lg);
+        font-weight: 600;
+        color: var(--color-text-secondary);
+        margin-bottom: var(--space-2);
+    }
+
+    .la-empty__text {
+        font-size: var(--text-sm);
+    }
+
+    @media (max-width: 768px) {
+        .la-page { padding: var(--space-6) var(--space-4); }
+        .la-table th:nth-child(5),
+        .la-table td:nth-child(5),
+        .la-table th:nth-child(6),
+        .la-table td:nth-child(6) { display: none; }
+    }
+</style>
+
+<div class="la-page">
+    <nav class="page-nav" aria-label="Breadcrumb">
+        <a href="{% url 'dashboard' %}" class="page-nav__back">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 12H5M12 5l-7 7 7 7"/>
+            </svg>
+            Dashboard
+        </a>
+    </nav>
+
+    <header class="la-header">
+        <div>
+            <p class="la-header__eyebrow">Leave Management</p>
+            <h1 class="la-header__title">Pending Leave Requests</h1>
+            <p class="la-header__subtitle">Review and action leave requests awaiting your approval.</p>
+        </div>
+    </header>
+
+    {% if messages %}
+    <div class="la-messages" role="alert" aria-live="polite">
+        {% for message in messages %}
+        <div class="alert alert--{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Stats -->
+    <div class="la-stats">
+        <div class="la-stat">
+            <span class="la-stat__value">{{ total_count }}</span>
+            <span class="la-stat__label">Awaiting Review</span>
+        </div>
+    </div>
+
+    <!-- Pending leaves table -->
+    <div class="la-card">
+        {% if leave_requests %}
+        <table class="la-table" role="table" aria-label="Pending leave requests">
+            <thead>
+                <tr>
+                    <th scope="col">Employee</th>
+                    <th scope="col">Leave Type</th>
+                    <th scope="col">Dates</th>
+                    <th scope="col">Duration</th>
+                    <th scope="col">Reason</th>
+                    <th scope="col">Applied</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for req in leave_requests %}
+                <tr>
+                    <td>
+                        <div class="la-employee">
+                            <span class="la-employee__name">{{ req.employee.user.get_full_name }}</span>
+                            <span class="la-employee__meta">{{ req.employee.department }}</span>
+                        </div>
+                    </td>
+                    <td>{{ req.leave_type }}</td>
+                    <td>
+                        {{ req.start_date|date:"M j" }} – {{ req.end_date|date:"M j, Y" }}
+                    </td>
+                    <td>{{ req.duration_days }} day{{ req.duration_days|pluralize }}</td>
+                    <td>
+                        {% if req.reason %}
+                        <span class="la-reason" title="{{ req.reason }}">{{ req.reason }}</span>
+                        {% else %}
+                        <span class="la-reason la-reason--empty">—</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ req.applied_date|date:"M j, Y" }}</td>
+                    <td>
+                        <div class="la-actions">
+                            <form method="post" action="{% url 'leave-approve' req.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-approve"
+                                        aria-label="Approve leave for {{ req.employee.user.get_full_name }}">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <polyline points="20 6 9 17 4 12"/>
+                                    </svg>
+                                    Approve
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'leave-reject' req.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn-reject"
+                                        aria-label="Reject leave for {{ req.employee.user.get_full_name }}">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                                         stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                        <line x1="18" y1="6" x2="6" y2="18"/>
+                                        <line x1="6" y1="6" x2="18" y2="18"/>
+                                    </svg>
+                                    Reject
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="la-empty">
+            <div class="la-empty__icon" aria-hidden="true">
+                <svg width="52" height="52" viewBox="0 0 24 24" fill="none"
+                     stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                </svg>
+            </div>
+            <h2 class="la-empty__heading">All caught up</h2>
+            <p class="la-empty__text">No pending leave requests at the moment.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

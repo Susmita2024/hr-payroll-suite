@@ -5,7 +5,7 @@ from .views import DepartmentViewSet, PositionViewSet, EmployeeViewSet
 router = DefaultRouter()
 router.register('departments', DepartmentViewSet)
 router.register('positions', PositionViewSet)
-router.register('', EmployeeViewSet)
+router.register('', EmployeeViewSet, basename='employee')
 
 urlpatterns = [
     path('', include(router.urls)),

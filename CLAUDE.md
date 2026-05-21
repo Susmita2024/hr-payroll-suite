@@ -202,3 +202,5 @@ Write tests in `apps/<app>/tests.py` using `django.test.TestCase` and `django.te
 - Branch per ticket: `feature/02-employee-models`, `fix/payslip-rounding`
 - Commit format: `feat:`, `fix:`, `refactor:`, `style:`, `test:`, `docs:`
 - Never commit: `.env`, `db.sqlite3`, `__pycache__/`, `/media/` uploads, `/staticfiles/`
+
+Follow notion link and work on the given instructions. Make sure you are experienced software engineer, and have good fundamental knowledge of ux and ui. Just don't divert focus on anything else rather than making clean and simple design to finish the complexity. Use design psychology and eye pattern matching in consistent way.

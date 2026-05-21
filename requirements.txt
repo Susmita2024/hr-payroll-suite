@@ -1,5 +1,17 @@
+# Core
 Django>=4.2,<5.0
 djangorestframework>=3.14
 django-filter>=23.0
+
+# Database
+mysqlclient>=2.1.1,<2.3
+
+# Image handling
 Pillow>=10.0
+
+# Environment & config
 python-decouple>=3.8
+
+# Async task queue
+celery>=5.3,<5.4
+redis>=5.0,<6.0

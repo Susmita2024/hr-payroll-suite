@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Notion__notion-fetch",
+      "WebFetch(domain:www.notion.so)",
+      "Bash(python manage.py check --database default)",
+      "Bash(python manage.py check)",
+      "Bash(python manage.py migrate)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)"
+    ]
+  }
+}
